@@ -1,0 +1,14 @@
+@model IReadOnlyList<RegulationPolicy>
+@{
+    ViewData["Title"] = "Quy chế";
+}
+<div class="page-heading"><div><div class="eyebrow">CẤU HÌNH HỆ THỐNG</div><h1>Quy chế CĐR</h1><p>Ngưỡng đạt, thời hạn hiệu lực và mã lệ phí theo khóa.</p></div><a asp-action="Create" class="btn btn-primary">＋ Thêm quy chế</a></div>
+<section class="panel">
+    @if (Model.Count == 0) { <div class="empty-state"><div>⚙</div><strong>Chưa có quy chế</strong></div> }
+    else
+    {
+        <div class="table-responsive"><table class="table data-table"><thead><tr><th>SỐ QUYẾT ĐỊNH</th><th>KHÓA ÁP DỤNG</th><th>NGƯỠNG ĐẠT</th><th>HIỆU LỰC ĐẠT</th><th>BẢO LƯU KỸ NĂNG</th><th>MÃ LỆ PHÍ</th><th>THỜI GIAN ÁP DỤNG</th></tr></thead><tbody>
+        @foreach (var policy in Model) { <tr><td><strong>@policy.DecisionNumber</strong></td><td>@policy.AppliesToCohort</td><td>TB @policy.PassingScore · KN ≥ @policy.MinimumComponentScore</td><td>@policy.AchievementValidityMonths tháng</td><td>@policy.ComponentReservationMonths tháng</td><td><span class="status-badge status-neutral">@policy.FeeCode</span></td><td>@policy.EffectiveFrom.ToString("dd/MM/yyyy") – @(policy.EffectiveTo?.ToString("dd/MM/yyyy") ?? "Hiện hành")</td></tr> }
+        </tbody></table></div>
+    }
+</section>

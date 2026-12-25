@@ -1,8 +1,42 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model baithi.Models.DashboardViewModel
+@using baithi.Domain
+@{
+    ViewData["Title"] = "Bảng điều khiển";
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="page-heading">
+    <div><div class="eyebrow">TỔNG QUAN</div><h1>Xin chào, @User.Identity?.Name</h1><p>Dữ liệu kết quả thi Chuẩn đầu ra Công nghệ thông tin.</p></div>
+    @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.ExamStaff))
+    {
+        <a class="btn btn-primary" asp-controller="Results" asp-action="Import">＋ Nhập điểm Excel</a>
+    }
+</div>
+<div class="stat-grid">
+    <div class="stat-card"><span class="stat-icon blue">♙</span><div><span class="stat-label">@(User.IsInRole(Roles.Student) ? "Hồ sơ của tôi" : "Sinh viên")</span><strong>@Model.StudentCount</strong></div><small>@(User.IsInRole(Roles.Student) ? "Tài khoản sinh viên" : "Trong hệ thống")</small></div>
+    <div class="stat-card"><span class="stat-icon green">✓</span><div><span class="stat-label">Đã đạt CĐR</span><strong>@Model.PassCount</strong></div><small>Tỷ lệ đạt @Model.PassRate%</small></div>
+    <div class="stat-card"><span class="stat-icon amber">◷</span><div><span class="stat-label">Sắp hết hạn</span><strong>@Model.ExpiringCount</strong></div><small>Trong vòng 6 tháng</small></div>
+    <div class="stat-card"><span class="stat-icon violet">↗</span><div><span class="stat-label">Chờ phúc khảo</span><strong>@Model.PendingAppeals</strong></div><small>Yêu cầu cần theo dõi</small></div>
+</div>
+<div class="content-grid">
+    <section class="panel">
+        <div class="panel-heading"><div><h2>Kết quả gần đây</h2><p>Theo dõi trạng thái kết quả thi</p></div>@if (User.IsInRole(Roles.Student)) { <a asp-controller="Students" asp-action="MyResults">Xem tất cả →</a> } else { <a asp-controller="Results" asp-action="Index">Xem tất cả →</a> }</div>
+        @if (Model.RecentResults.Count == 0) { <div class="empty-state"><div>▤</div><strong>Chưa có kết quả</strong><span>Kết quả sẽ xuất hiện tại đây sau khi được công bố.</span></div> }
+        else
+        {
+            <div class="table-responsive"><table class="table data-table"><thead><tr><th>SINH VIÊN</th><th>ĐỢT THI</th><th>ĐIỂM</th><th>KẾT QUẢ</th></tr></thead><tbody>
+            @foreach (var result in Model.RecentResults)
+            {
+                <tr><td><strong>@result.Student?.FullName</strong><small>@result.Student?.StudentNumber</small></td><td>@result.ExamBatch?.Name</td><td>@(result.FinalScore?.ToString("0.00") ?? "—")</td><td><span class="status-badge @(result.ResultStatus == ResultStatus.Passed ? "status-good" : result.ResultStatus == ResultStatus.Reserved ? "status-warn" : "status-bad")">@result.ResultStatus?.Vietnamese()</span></td></tr>
+            }
+            </tbody></table></div>
+        }
+    </section>
+    @if (Model.Batches.Count > 0)
+    {
+        <section class="panel"><div class="panel-heading"><div><h2>Đợt thi</h2><p>Tiến độ xử lý gần đây</p></div><a asp-controller="ExamBatches" asp-action="Index">Quản lý →</a></div>
+            @foreach (var batch in Model.Batches)
+            {
+                <div class="batch-summary"><div class="batch-dot"></div><div><strong>@batch.Name</strong><small>@batch.Code · @batch.ExamDate.ToString("dd/MM/yyyy")</small></div><span class="status-badge status-neutral">@batch.Status.Vietnamese()</span></div>
+            }
+        </section>
+    }
 </div>

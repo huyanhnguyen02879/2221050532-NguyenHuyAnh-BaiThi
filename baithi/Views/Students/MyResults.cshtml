@@ -1,0 +1,25 @@
+@model IReadOnlyList<ExamRegistration>
+@{
+    ViewData["Title"] = "Kết quả của tôi";
+}
+<div class="page-heading"><div><div class="eyebrow">SINH VIÊN / HỒ SƠ CÁ NHÂN</div><h1>Kết quả của tôi</h1><p>Chỉ bạn mới có thể xem dữ liệu hồ sơ này.</p></div></div>
+<section class="panel">
+    @if (Model.Count == 0) { <div class="empty-state"><div>▤</div><strong>Chưa có kết quả thi</strong><span>Thông tin sẽ hiển thị sau khi có kết quả.</span></div> }
+    else
+    {
+        <div class="table-responsive"><table class="table data-table"><thead><tr><th>ĐỢT THI</th><th>NGÀY THI</th><th>ĐIỂM</th><th>KẾT QUẢ</th><th>CÁC KỸ NĂNG</th><th>PHÚC KHẢO</th></tr></thead><tbody>
+        @foreach (var result in Model)
+        {
+            var pending = result.Appeals.Any(x => x.Status == AppealStatus.Pending);
+            <tr><td><strong>@result.ExamBatch?.Name</strong><small>@result.ExamBatch?.Code</small></td><td>@result.ResultDate?.ToString("dd/MM/yyyy")</td><td>@(result.FinalScore?.ToString("0.00") ?? "—")</td><td>@if (result.ResultStatus is not null) { <span class="status-badge @(result.ResultStatus == ResultStatus.Passed ? "status-good" : result.ResultStatus == ResultStatus.Reserved ? "status-warn" : "status-bad")">@result.ResultStatus.Value.Vietnamese()</span> } else { <span class="status-badge status-neutral">Chưa nhập</span> }</td><td>@string.Join(" · ", result.Components.Select(x => $"{x.Skill}: {x.Score:0.0}"))</td><td>
+                @if (pending) { <span class="status-badge status-warn">Đang xử lý</span> }
+                else if (result.FinalScore.HasValue && result.ExamBatch?.Status is BatchStatus.Published or BatchStatus.Locked)
+                {
+                    <form asp-action="Appeal" method="post" class="appeal-inline"><input type="hidden" name="RegistrationId" value="@result.Id" /><input name="Reason" class="form-control form-control-sm" minlength="10" maxlength="1000" placeholder="Lý do (tối thiểu 10 ký tự)" required /><button class="btn btn-sm btn-outline-primary">Gửi</button></form>
+                }
+                else { <span class="text-muted">—</span> }
+            </td></tr>
+        }
+        </tbody></table></div>
+    }
+</section>

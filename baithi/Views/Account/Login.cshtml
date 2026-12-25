@@ -1,0 +1,20 @@
+@model baithi.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+<div class="login-card">
+    <div class="brand login-brand"><span class="brand-mark">H</span><span>HUMG <small>QUẢN LÝ CĐR</small></span></div>
+    <div class="eyebrow">CỔNG THÔNG TIN NỘI BỘ</div>
+    <h1>Đăng nhập</h1>
+    <p class="login-intro">Đăng nhập bằng tài khoản được cấp để tiếp tục.</p>
+    <form asp-action="Login" method="post">
+        <input asp-for="ReturnUrl" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="mb-3"><label asp-for="Email" class="form-label">Email / tài khoản</label><input asp-for="Email" class="form-control" autocomplete="username" placeholder="ten@humg.edu.vn" /><span asp-validation-for="Email" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Password" class="form-label">Mật khẩu</label><input asp-for="Password" class="form-control" autocomplete="current-password" placeholder="Nhập mật khẩu" /><span asp-validation-for="Password" class="text-danger"></span></div>
+        <div class="form-check mb-4"><input asp-for="RememberMe" class="form-check-input" /><label asp-for="RememberMe" class="form-check-label">Ghi nhớ đăng nhập</label></div>
+        <button class="btn btn-primary w-100" type="submit">Đăng nhập</button>
+    </form>
+    <div class="demo-hint"><strong>Tài khoản demo</strong><br />Admin: admin@humg.edu.vn · Admin123!<br />Khảo thí: khaothi@humg.edu.vn · Exam123!<br />Đào tạo: daotao@humg.edu.vn · Office123!<br />Sinh viên: 2221050004@humg.edu.vn · Student123!</div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

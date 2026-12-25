@@ -1,0 +1,21 @@
+@model IReadOnlyList<ExamBatch>
+@{
+    ViewData["Title"] = "Đợt thi";
+}
+<div class="page-heading"><div><div class="eyebrow">NGHIỆP VỤ / TỔ CHỨC THI</div><h1>Quản lý đợt thi</h1><p>Theo dõi vòng đời và tình trạng từng đợt thi.</p></div><div class="heading-actions"><a asp-controller="Results" asp-action="Index" class="btn btn-outline-primary">Tra cứu đăng ký</a><a asp-action="Create" class="btn btn-primary">＋ Tạo đợt thi</a></div></div>
+<section class="panel">
+    @if (Model.Count == 0) { <div class="empty-state"><div>◷</div><strong>Chưa có đợt thi</strong></div> }
+    else
+    {
+        <div class="table-responsive"><table class="table data-table"><thead><tr><th>ĐỢT THI</th><th>NGÀY THI</th><th>QUY CHẾ</th><th>SĨ SỐ</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody>
+        @foreach (var batch in Model)
+        {
+            <tr><td><strong>@batch.Name</strong><small>@batch.Code</small></td><td>@batch.ExamDate.ToString("dd/MM/yyyy")</td><td>@batch.RegulationPolicy?.DecisionNumber</td><td>@batch.Registrations.Count sinh viên</td><td><span class="status-badge @(batch.Status == BatchStatus.Published ? "status-good" : batch.Status == BatchStatus.Locked ? "status-neutral" : "status-warn")">@batch.Status.Vietnamese()</span></td><td>
+                @if (batch.Status == BatchStatus.Draft) { <form asp-action="Transition" method="post" class="d-inline" data-confirm="Chuyển đợt thi sang Chờ duyệt?"><input type="hidden" name="id" value="@batch.Id" /><input type="hidden" name="next" value="PendingReview" /><button class="btn btn-sm btn-outline-primary">Gửi duyệt</button></form><a asp-controller="Results" asp-action="Import" asp-route-batchId="@batch.Id" class="btn btn-sm btn-light">Nhập điểm</a> }
+                else if (batch.Status == BatchStatus.PendingReview) { <form asp-action="Transition" method="post" class="d-inline" data-confirm="Công bố kết quả đợt thi này?"><input type="hidden" name="id" value="@batch.Id" /><input type="hidden" name="next" value="Published" /><button class="btn btn-sm btn-primary">Công bố</button></form> }
+                else if (batch.Status == BatchStatus.Published) { <form asp-action="Transition" method="post" class="d-inline" data-confirm="Khóa sổ đợt thi? Sau đó không thể sửa điểm thường."><input type="hidden" name="id" value="@batch.Id" /><input type="hidden" name="next" value="Locked" /><button class="btn btn-sm btn-outline-danger">Khóa sổ</button></form> }
+            </td></tr>
+        }
+        </tbody></table></div>
+    }
+</section>

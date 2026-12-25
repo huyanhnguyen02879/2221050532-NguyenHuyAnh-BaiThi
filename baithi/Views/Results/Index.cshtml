@@ -1,0 +1,42 @@
+@model ResultsViewModel
+@{
+    ViewData["Title"] = "Tra cứu kết quả";
+}
+<div class="page-heading"><div><div class="eyebrow">NGHIỆP VỤ / KẾT QUẢ</div><h1>Tra cứu kết quả thi</h1><p>Lọc theo sinh viên, khóa hoặc đợt thi.</p></div>
+    <div class="heading-actions">@if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.ExamStaff)) { <a asp-action="Import" asp-route-batchId="@Model.BatchId" class="btn btn-primary">＋ Nhập điểm</a> }<a asp-action="Export" asp-route-cohort="@Model.Cohort" asp-route-className="@Model.ClassName" asp-route-batchId="@Model.BatchId" class="btn btn-outline-primary">↓ Xuất Excel</a></div>
+</div>
+<section class="panel filter-panel">
+    <form method="get" class="filter-form">
+        <div class="filter-search"><label for="search">Tìm kiếm</label><input id="search" name="search" value="@Model.Search" class="form-control" placeholder="MSSV hoặc họ tên" /></div>
+        <div><label for="cohort">Khóa</label><input id="cohort" name="cohort" value="@Model.Cohort" class="form-control" placeholder="VD: K68" /></div>
+        <div><label for="className">Lớp</label><input id="className" name="className" value="@Model.ClassName" class="form-control" placeholder="VD: CNTT K68A" /></div>
+        <div><label for="batchId">Đợt thi</label><select id="batchId" name="batchId" class="form-select"><option value="">Tất cả đợt</option>@foreach (var batch in Model.Batches) { <option value="@batch.Id" selected="@(Model.BatchId == batch.Id)">@batch.Code</option> }</select></div>
+        <button class="btn btn-primary align-self-end">Lọc kết quả</button>
+    </form>
+</section>
+@if ((User.IsInRole(Roles.Admin) || User.IsInRole(Roles.ExamStaff)) && Model.BatchId is int selectedBatch && Model.Batches.Any(x => x.Id == selectedBatch && x.Status == BatchStatus.Draft))
+{
+    <section class="panel enroll-panel"><div class="panel-heading"><div><h2>Đăng ký dự thi</h2><p>Chỉ nhập điểm cho sinh viên đã xác minh lệ phí.</p></div></div>
+        <form asp-controller="ExamBatches" asp-action="RegisterStudent" method="post" class="filter-form">
+            <input type="hidden" name="batchId" value="@selectedBatch" />
+            <div class="filter-search"><label>Sinh viên</label><select name="studentId" class="form-select" required><option value="">Chọn sinh viên</option>@foreach (var student in Model.Students) { <option value="@student.Id">@student.StudentNumber · @student.FullName</option> }</select></div>
+            <button class="btn btn-outline-primary align-self-end">Thêm đăng ký</button>
+        </form>
+    </section>
+}
+<section class="panel results-panel">
+    @if (Model.Results.Count == 0) { <div class="empty-state"><div>⌕</div><strong>Không tìm thấy kết quả</strong><span>Thử thay đổi điều kiện lọc hoặc chọn đợt thi khác.</span></div> }
+    else
+    {
+        <div class="table-responsive"><table class="table data-table"><thead><tr><th>SINH VIÊN</th><th>KHÓA / LỚP</th><th>ĐỢT THI</th><th>LỆ PHÍ</th><th>ĐIỂM</th><th>KẾT QUẢ</th><th>HẠN ĐẠT</th>@if (Roles.IsStaff(User)) { <th>THAO TÁC</th> }</tr></thead><tbody>
+        @foreach (var item in Model.Results)
+        {
+            var expiry = item.Student?.Achievements.OrderByDescending(x => x.ExpiresOn).FirstOrDefault()?.ExpiresOn;
+            <tr><td><strong>@item.Student?.FullName</strong><small>@item.Student?.StudentNumber</small></td><td>@item.Student?.Cohort<small>@item.Student?.ClassName</small></td><td>@item.ExamBatch?.Code</td><td><span class="status-badge @(item.FeeStatus == FeeStatus.Verified ? "status-good" : "status-neutral")">@item.FeeStatus.Vietnamese()</span>@if (Roles.IsStaff(User) && item.ExamBatch?.Status == BatchStatus.Draft && item.FeeStatus != FeeStatus.Verified) { <form asp-controller="ExamBatches" asp-action="UpdateFeeStatus" method="post" class="fee-update"><input type="hidden" name="registrationId" value="@item.Id" /><input type="hidden" name="next" value="@(item.FeeStatus == FeeStatus.Unpaid ? FeeStatus.Paid : FeeStatus.Verified)" /><button class="btn btn-link btn-sm p-0">@(item.FeeStatus == FeeStatus.Unpaid ? "Xác nhận nộp" : "Xác minh")</button></form> }</td><td><strong>@(item.FinalScore?.ToString("0.00") ?? "—")</strong></td><td>@if (item.ResultStatus is not null) { <span class="status-badge @(item.ResultStatus == ResultStatus.Passed ? "status-good" : item.ResultStatus == ResultStatus.Reserved ? "status-warn" : "status-bad")">@item.ResultStatus.Value.Vietnamese()</span> } else { <span class="status-badge status-neutral">Chưa nhập</span> }</td><td>@(expiry?.ToString("dd/MM/yyyy") ?? "—")</td>
+                @if (Roles.IsStaff(User)) { <td>@if (item.ExamBatch?.Status == BatchStatus.Draft && item.FeeStatus == FeeStatus.Verified) { <details class="score-details"><summary>Nhập / sửa</summary><form asp-action="SaveScores" method="post" class="score-form"><input type="hidden" name="registrationId" value="@item.Id" /><label class="score-attendance">Điểm danh<select name="attendance" class="form-select form-select-sm"><option value="">Có mặt</option><option value="Absent">Vắng</option><option value="Suspended">Đình chỉ</option></select></label>@foreach (var pair in new[] { ("nghe", "Nghe"), ("doc", "Đọc"), ("viet", "Viết"), ("noi", "Nói") }) { var current = item.Components.SingleOrDefault(x => x.Skill == pair.Item2)?.Score; <label>@pair.Item2<input class="form-control form-control-sm" name="@pair.Item1" type="number" min="0" max="10" step="0.1" value="@current?.ToString("0.0")" /></label> }<button class="btn btn-sm btn-primary">Lưu điểm</button></form></details> } else { <span class="text-muted">—</span> }</td> }
+            </tr>
+        }
+        </tbody></table></div>
+        <div class="pagination-row"><span>Trang @Model.Page / @Model.TotalPages</span><div class="btn-group"><a class="btn btn-sm btn-outline-secondary @(Model.Page <= 1 ? "disabled" : "")" asp-route-page="@(Model.Page - 1)" asp-route-search="@Model.Search" asp-route-cohort="@Model.Cohort" asp-route-className="@Model.ClassName" asp-route-batchId="@Model.BatchId">Trước</a><a class="btn btn-sm btn-outline-secondary @(Model.Page >= Model.TotalPages ? "disabled" : "")" asp-route-page="@(Model.Page + 1)" asp-route-search="@Model.Search" asp-route-cohort="@Model.Cohort" asp-route-className="@Model.ClassName" asp-route-batchId="@Model.BatchId">Sau</a></div></div>
+    }
+</section>

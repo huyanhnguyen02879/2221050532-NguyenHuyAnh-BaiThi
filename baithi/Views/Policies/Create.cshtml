@@ -1,0 +1,23 @@
+@model baithi.Controllers.PoliciesController.PolicyForm
+@{
+    ViewData["Title"] = "Thêm quy chế";
+}
+<div class="page-heading"><div><div class="eyebrow">CẤU HÌNH / QUY CHẾ</div><h1>Thêm quy chế CĐR</h1><p>Khai báo quy định áp dụng cho khóa sinh viên.</p></div><a asp-action="Index" class="btn btn-outline-secondary">← Danh sách quy chế</a></div>
+<section class="panel form-panel">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="form-grid">
+            <div><label asp-for="DecisionNumber" class="form-label">Số quyết định</label><input asp-for="DecisionNumber" class="form-control" /><span asp-validation-for="DecisionNumber" class="text-danger"></span></div>
+            <div><label asp-for="AppliesToCohort" class="form-label">Khóa áp dụng</label><input asp-for="AppliesToCohort" class="form-control" placeholder="Ví dụ: K70-K72" /><span asp-validation-for="AppliesToCohort" class="text-danger"></span></div>
+            <div><label asp-for="PassingScore" class="form-label">Điểm trung bình đạt</label><input asp-for="PassingScore" class="form-control" type="number" step="0.1" min="0" max="10" /></div>
+            <div><label asp-for="MinimumComponentScore" class="form-label">Điểm kỹ năng tối thiểu</label><input asp-for="MinimumComponentScore" class="form-control" type="number" step="0.1" min="0" max="10" /></div>
+            <div><label asp-for="AchievementValidityMonths" class="form-label">Thời hạn đạt (tháng)</label><input asp-for="AchievementValidityMonths" class="form-control" type="number" min="1" max="120" /></div>
+            <div><label asp-for="ComponentReservationMonths" class="form-label">Bảo lưu kỹ năng (tháng)</label><input asp-for="ComponentReservationMonths" class="form-control" type="number" min="1" max="120" /></div>
+            <div><label asp-for="FeeCode" class="form-label">Mã lệ phí</label><input asp-for="FeeCode" class="form-control" /></div>
+            <div><label asp-for="EffectiveFrom" class="form-label">Hiệu lực từ</label><input asp-for="EffectiveFrom" class="form-control" type="date" /></div>
+            <div><label asp-for="EffectiveTo" class="form-label">Hiệu lực đến (nếu có)</label><input asp-for="EffectiveTo" class="form-control" type="date" /></div>
+        </div>
+        <div class="mt-4"><button class="btn btn-primary">Lưu quy chế</button><a asp-action="Index" class="btn btn-light ms-2">Hủy</a></div>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

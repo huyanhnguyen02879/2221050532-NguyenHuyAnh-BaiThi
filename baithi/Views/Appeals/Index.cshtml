@@ -1,0 +1,23 @@
+@model IReadOnlyList<AppealRequest>
+@{
+    ViewData["Title"] = "Phúc khảo";
+}
+<div class="page-heading"><div><div class="eyebrow">NGHIỆP VỤ / HẬU KIỂM</div><h1>Yêu cầu phúc khảo</h1><p>Mọi quyết định được lưu vết kiểm toán, không ghi đè lịch sử điểm.</p></div></div>
+<section class="panel">
+    @if (Model.Count == 0) { <div class="empty-state"><div>↗</div><strong>Chưa có yêu cầu phúc khảo</strong></div> }
+    else
+    {
+        <div class="table-responsive"><table class="table data-table"><thead><tr><th>SINH VIÊN</th><th>ĐỢT THI</th><th>ĐIỂM CŨ → MỚI</th><th>LÝ DO</th><th>TRẠNG THÁI</th><th>DUYỆT</th></tr></thead><tbody>
+        @foreach (var appeal in Model)
+        {
+            <tr><td><strong>@appeal.ExamRegistration?.Student?.FullName</strong><small>@appeal.ExamRegistration?.Student?.StudentNumber</small></td><td>@appeal.ExamRegistration?.ExamBatch?.Code</td><td>@appeal.PreviousScore.ToString("0.00") → @(appeal.NewScore?.ToString("0.00") ?? "—")</td><td class="reason-cell">@appeal.Reason</td><td><span class="status-badge @(appeal.Status == AppealStatus.Pending ? "status-warn" : appeal.Status == AppealStatus.Approved ? "status-good" : "status-bad")">@appeal.Status.Vietnamese()</span><small>@appeal.ApprovedBy @appeal.ApprovedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small></td><td>
+                @if (appeal.Status == AppealStatus.Pending)
+                {
+                    <form asp-action="Review" method="post" class="review-form" data-confirm="Duyệt phúc khảo sẽ cập nhật điểm kết quả. Xác nhận?"><input type="hidden" name="id" value="@appeal.Id" /><input type="hidden" name="approve" value="true" /><input name="newScore" type="number" min="0" max="10" step="0.01" value="@appeal.PreviousScore" class="form-control form-control-sm" aria-label="Điểm mới" required /><button class="btn btn-sm btn-primary">Duyệt</button></form>
+                    <form asp-action="Review" method="post" data-confirm="Từ chối yêu cầu phúc khảo này?"><input type="hidden" name="id" value="@appeal.Id" /><input type="hidden" name="approve" value="false" /><button class="btn btn-sm btn-outline-danger mt-1">Từ chối</button></form>
+                }
+            </td></tr>
+        }
+        </tbody></table></div>
+    }
+</section>

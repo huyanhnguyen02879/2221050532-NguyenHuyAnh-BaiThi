@@ -1,0 +1,17 @@
+@model ExamBatchFormViewModel
+@{
+    ViewData["Title"] = "Tạo đợt thi";
+}
+<div class="page-heading"><div><div class="eyebrow">NGHIỆP VỤ / ĐỢT THI</div><h1>Tạo đợt thi</h1><p>Đợt mới bắt đầu ở trạng thái Nháp.</p></div><a asp-action="Index" class="btn btn-outline-secondary">← Danh sách đợt thi</a></div>
+<section class="panel form-panel">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="form-grid">
+            <div><label asp-for="Code" class="form-label">Mã đợt thi</label><input asp-for="Code" class="form-control" placeholder="CĐR-2026-03" /><span asp-validation-for="Code" class="text-danger"></span></div>
+            <div><label asp-for="Name" class="form-label">Tên đợt thi</label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div>
+            <div><label asp-for="ExamDate" class="form-label">Ngày thi</label><input asp-for="ExamDate" class="form-control" type="date" /></div>
+            <div><label asp-for="RegulationPolicyId" class="form-label">Quy chế áp dụng</label><select asp-for="RegulationPolicyId" class="form-select"><option value="0">Chọn quy chế</option>@foreach (var policy in Model.Policies) { <option value="@policy.Id">@policy.DecisionNumber · @policy.AppliesToCohort</option> }</select><span asp-validation-for="RegulationPolicyId" class="text-danger"></span></div>
+        </div>
+        <div class="mt-4"><button class="btn btn-primary">Tạo đợt thi</button><a asp-action="Index" class="btn btn-light ms-2">Hủy</a></div>
+    </form>
+</section>

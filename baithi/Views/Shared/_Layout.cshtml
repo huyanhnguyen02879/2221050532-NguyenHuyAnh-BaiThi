@@ -1,47 +1,70 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - baithi</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] · HUMG CĐR</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/baithi.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">baithi</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="app-shell">
+            <aside class="sidebar">
+                <a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-mark">H</span><span>HUMG <small>QUẢN LÝ CĐR</small></span></a>
+                <div class="nav-caption">TỔNG QUAN</div>
+                <a class="side-link" asp-controller="Home" asp-action="Index"><span class="nav-icon">⌂</span> Bảng điều khiển</a>
+                @if (User.IsInRole("Student"))
+                {
+                    <a class="side-link" asp-controller="Students" asp-action="MyResults"><span class="nav-icon">✓</span> Kết quả của tôi</a>
+                }
+                @if (User.IsInRole("Admin") || User.IsInRole("ExamStaff") || User.IsInRole("AcademicOffice"))
+                {
+                    <div class="nav-caption">NGHIỆP VỤ</div>
+                    <a class="side-link" asp-controller="Results" asp-action="Index"><span class="nav-icon">▤</span> Tra cứu kết quả</a>
+                }
+                @if (User.IsInRole("Admin") || User.IsInRole("ExamStaff"))
+                {
+                    <a class="side-link" asp-controller="ExamBatches" asp-action="Index"><span class="nav-icon">◷</span> Đợt thi</a>
+                    <a class="side-link" asp-controller="Appeals" asp-action="Index"><span class="nav-icon">↗</span> Phúc khảo</a>
+                }
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="side-link" asp-controller="Policies" asp-action="Index"><span class="nav-icon">⚙</span> Quy chế</a>
+                }
+                <div class="sidebar-bottom">
+                    <div class="user-avatar">@(User.Identity?.Name?.FirstOrDefault().ToString().ToUpperInvariant() ?? "U")</div>
+                    <div class="user-info"><strong>@User.Identity?.Name</strong><small>@User.Claims.FirstOrDefault(x => x.Type.EndsWith("/role"))?.Value</small></div>
+                    <form asp-controller="Account" asp-action="Logout" method="post"><button class="btn btn-sm btn-outline-secondary" title="Đăng xuất">↗</button></form>
                 </div>
+            </aside>
+            <div class="main-area">
+                <header class="topbar"><div><span class="topbar-kicker">TRƯỜNG ĐẠI HỌC MỎ - ĐỊA CHẤT</span><strong>Hệ thống quản lý kết quả thi Chuẩn đầu ra</strong></div><span class="topbar-badge">Năm học 2025–2026</span></header>
+                <main class="content">
+                    @if (TempData["Success"] is string success) { <div class="alert alert-success alert-dismissible fade show">@success<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+                    @if (TempData["Error"] is string error) { <div class="alert alert-danger alert-dismissible fade show">@error<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+                    @if (TempData["Warning"] is string warning) { <div class="alert alert-warning alert-dismissible fade show">@warning<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+                    @RenderBody()
+                </main>
+                <footer class="footer">© @DateTime.Now.Year Trường Đại học Mỏ - Địa chất · Phòng Đào tạo</footer>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - baithi - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
-    </footer>
+    }
+    else
+    {
+        <main class="auth-page">@RenderBody()</main>
+    }
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="modal fade" id="confirmAction" tabindex="-1" aria-labelledby="confirmActionTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title" id="confirmActionTitle">Xác nhận thao tác</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
+                <div class="modal-body" id="confirmActionMessage">Bạn có chắc chắn muốn thực hiện thao tác này?</div>
+                <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button><button type="button" class="btn btn-primary" id="confirmActionSubmit">Xác nhận</button></div>
+            </div></div>
+        </div>
+    }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

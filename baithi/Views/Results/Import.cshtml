@@ -1,0 +1,26 @@
+@model ImportFormViewModel
+@{
+    ViewData["Title"] = "Nhập điểm Excel";
+}
+<div class="page-heading"><div><div class="eyebrow">NGHIỆP VỤ / NHẬP ĐIỂM</div><h1>Nhập điểm từ Excel</h1><p>Tải tệp, xem trước và xác nhận trước khi ghi dữ liệu.</p></div><a asp-action="Index" class="btn btn-outline-secondary">← Danh sách kết quả</a></div>
+<section class="panel import-panel">
+    <div class="step-indicator"><span class="step-active">1 <small>Tải tệp & xem trước</small></span><i></i><span class="@(Model.Rows.Count > 0 ? "step-active" : "")">2 <small>Xác nhận nhập</small></span></div>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <form asp-action="Preview" method="post" enctype="multipart/form-data" class="import-form">
+        <div class="mb-3"><label class="form-label" for="BatchId">Đợt thi (trạng thái Nháp)</label><select asp-for="BatchId" class="form-select"><option value="0">Chọn đợt thi</option>@foreach (var batch in Model.Batches) { <option value="@batch.Id">@batch.Code · @batch.Name</option> }</select><span asp-validation-for="BatchId" class="text-danger"></span></div>
+        <div class="mb-3"><label class="form-label" for="File">Tệp bảng điểm (.xlsx)</label><input asp-for="File" type="file" accept=".xlsx" class="form-control" /><div class="form-text">Các cột bắt buộc: MSSV, Nghe, Doc, Viet, Noi. Cột Trạng thái không bắt buộc, nhận Vắng hoặc Đình chỉ; điểm trong khoảng 0–10.</div><span asp-validation-for="File" class="text-danger"></span></div>
+        <button class="btn btn-primary">Tạo bản xem trước</button>
+    </form>
+    @if (Model.Rows.Count > 0)
+    {
+        <hr class="section-divider" />
+        <div class="panel-heading"><div><h2>Kiểm tra từng dòng</h2><p>@Model.Rows.Count dòng · @Model.Rows.Count(x => x.IsValid) hợp lệ · @Model.Rows.Count(x => !x.IsValid) có lỗi</p></div></div>
+        <div class="table-responsive"><table class="table data-table"><thead><tr><th>DÒNG</th><th>MSSV</th><th>NGHE</th><th>ĐỌC</th><th>VIẾT</th><th>NÓI</th><th>ĐIỂM DANH</th><th>KIỂM TRA</th></tr></thead><tbody>
+        @foreach (var row in Model.Rows) { <tr><td>@row.RowNumber</td><td>@row.StudentNumber</td><td>@row.Listening</td><td>@row.Reading</td><td>@row.Writing</td><td>@row.Speaking</td><td>@(row.AttendanceStatus?.Vietnamese() ?? "Có mặt")</td><td>@if (row.IsValid) { <span class="status-badge status-good">Hợp lệ</span> } else { <span class="text-danger">@row.Error</span> }</td></tr> }
+        </tbody></table></div>
+        <form asp-action="Commit" method="post" data-confirm="Chỉ các dòng hợp lệ sẽ được ghi nhận. Bạn xác nhận nhập điểm?">
+            <input type="hidden" name="token" value="@Model.Token" /><input type="hidden" name="batchId" value="@Model.BatchId" />
+            <button class="btn btn-primary" disabled="@(!Model.Rows.Any(x => x.IsValid))">Xác nhận nhập @Model.Rows.Count(x => x.IsValid) dòng hợp lệ</button>
+        </form>
+    }
+</section>
